@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-projectpoc
+  namespace: examples
+  annotations:
+    cert-manager.io/issuer: "letsecnrypt-staging"
+#    cert-manager.io/cluster-issuer: "letsencrypt-production"
+spec:
+  tls:
+  - hosts:
+      - projectpoc.dev.a3v.me
+    secretName: projectpoc-dev
+  ingressClassName: nginx
+  rules:
+    - host: projectpoc.dev.a3v.me
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: projectpoc
+              port:
+                number: 80
+

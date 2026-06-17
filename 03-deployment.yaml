@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: projectpoc
+  namespace: examples
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: projectpoc
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        run: projectpoc
+        dc: Lisboa
+        app: projectpoc
+    spec:
+# tolerations used if you have taint
+#      tolerations:
+#        - key: "dr"
+#          operator: "Exists"
+#          effect: "NoSchedule"
+#          tolerationSeconds: 120
+#        - key: "node.kubernetes.io/unreachable"
+#          operator: "Exists"
+#          effect: "NoExecute"
+#          tolerationSeconds: 120
+#        - key: "node.kubernetes.io/not-ready"
+#          operator: "Exists"
+#          effect: "NoExecute"
+#          tolerationSeconds: 120
+# para os control polanes
+#        - key: "node-role.kubernetes.io/control-plane"
+#          operator: "Exists"
+#          effect: "NoSchedule"
+#        - key: "node-role.kubernetes.io/etcd"
+#          operator: "Exists"
+#          effect: "NoExecute"
+#      affinity:
+#        nodeAffinity:
+#          requiredDuringSchedulingIgnoredDuringExecution:
+#            nodeSelectorTerms:
+#              - matchExpressions:
+#                  - key: role
+#                    operator: In
+#                    values:
+#                      - primary
+#                      - dr
+#          preferredDuringSchedulingIgnoredDuringExecution:
+#            - weight: 100
+#              preference:
+#                matchExpressions:
+#                  - key: role
+#                    operator: In
+#                    values:
+#                      - primary
+#            - weight: 50
+#              preference:
+#                matchExpressions:
+#                  - key: dr
+#                    operator: In
+#                    values:
+#                      - dr
+#            - weight: 1
+#              preference:
+#                matchExpressions:
+#                  - key: "node-role.kubernetes.io/worker"
+#                    operator: "Exists"
+      containers:
+      - image: virgiliofilhos/nginx-html:red
+        imagePullPolicy: Always
+        name: projectpoc
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources:
+          requests:
+            memory: 64Mi
+            cpu: 100m
+          limits:
+            memory: 96Mi
+            cpu: 120m
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 3
+          periodSeconds: 3 # intervalo de verificacao. default 10
+          timeoutSeconds: 1
+          successThreshold: 1 # limpar registos de failure - so funciona 1
+          failureThreshold: 3 # quantas verificacoes sao consideradas para confirmar falha?
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+#            httpHeaders:
+#            - name: Host
+#              value: projectpoc.dev.a3v.me
+          initialDelaySeconds: 3
+          periodSeconds: 3 # intervalo de verificacao. default 10
+          timeoutSeconds: 1
+          successThreshold: 1 # limpar registos de failure - so funciona 1.
+          failureThreshold: 3 # quantas verificacoes sao consideradas para confirmar falha?
+          timeoutSeconds: 3
+# volumemount and volume necessry for pv-pvc
+        volumeMounts:
+          - mountPath: "/usr/share/nginx/html/extracontents"
+            name: poc-pv
+      volumes:
+        - name: poc-pv
+          persistentVolumeClaim:
+            claimName: poc-pvc
+      dnsPolicy: ClusterFirst

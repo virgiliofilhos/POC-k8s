@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: poc-pvc
+  namespace: examples
+spec:
+  accessModes:
+    - ReadWriteOnce # for all providers
+#    - ReadWriteMany # Allow many nodes to access shared-cache simultaneously longhorn in my case, but can be for nfs, ceph...
+#  volumeMode: Filesystem #Block
+#  storageClassName: longhorn # comment this line for use another class or default
+  resources:
+    requests:
+      storage: 100Mi
+#  volumeName: poc-pv # only with pv manual
+#  volumeMode: Filesystem

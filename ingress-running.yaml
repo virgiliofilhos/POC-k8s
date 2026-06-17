@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-projectpoc
+  namespace: examples
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: projectpoc.dev.a3v.me
+    http:
+      paths:
+      - backend:
+          service:
+            name: projectpoc
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - projectpoc.dev.a3v.me
+    secretName: projectpoc-dev
